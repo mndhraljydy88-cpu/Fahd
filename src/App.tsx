@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { Check, ChevronDown, MessageCircle, Minus, Plus, ShieldCheck, Sparkles, Star, Tag, Wifi, X } from 'lucide-react';
+import { Check, ChevronDown, MessageCircle, Minus, Plus, ShieldCheck, Sparkles, Star, Tag, Truck, Wallet, Zap, X } from 'lucide-react';
 
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_ANON_KEY,
 );
 
-const whatsappNumber = '967738180625';
+const whatsappNumber = '966556648525';
 const BULK_THRESHOLD = 3;
-const BULK_DISCOUNT_RATE = 0.2;
+const BULK_DISCOUNT_RATE = 0.3;
 
 type Product = {
   id: number;
@@ -17,36 +17,41 @@ type Product = {
   price: number;
   images: string[];
   description: string;
+  label: string;
 };
 
 const products: Product[] = [
   {
     id: 1,
-    name: 'بطاقة فهد NFC برو',
-    price: 80,
+    name: 'ستاند قوقل الذكي',
+    price: 69,
     images: ['/prod1a.png', '/prod1b.jpg'],
-    description: 'بطاقة NFC احترافية بتصميم أنيق، تفتح صفحة التقييم بلمسة واحدة من الجوال.',
+    description: 'ستاند ذكي يفتح صفحة تقييمك بلمسة جوال — شكل أنيق يزين مكتبك ويخلّ عميلك يقيّم بسهولة.',
+    label: 'ستاند تقييم ذكي',
   },
   {
     id: 2,
-    name: 'بطاقة فهد NFC كلاسيك',
-    price: 50,
+    name: 'بطاقة قوقل الذكية',
+    price: 29,
     images: ['/prod2a.png', '/prod2b.jpg'],
-    description: 'بطاقة NFC كلاسيكية عملية، خفيفة وسهلة الاستخدام لكل أنواع الأعمال.',
+    description: 'شريحة ذكية تفتح صفحة تقييمك بلمسة جوال — خفيفة، عملية، وتخلّ عميلك يقيّم بسهولة.',
+    label: 'شريحة تقييم ذكية',
   },
   {
     id: 3,
-    name: 'بطاقة فهد NFC ستاندرد',
-    price: 60,
+    name: 'بطاقة واتساب الذكية',
+    price: 29,
     images: ['/prod3.jpg'],
-    description: 'بطاقة NFC بتصميم مميز، تجمع بين الأناقة والعملية بسعر مناسب.',
+    description: 'شريحة ذكية تفتح محادثة واتساب بلمسة جوال — خفيفة، عملية، وتخلّ عميلك يراسلك بسهولة.',
+    label: 'شريحة تواصل ذكية',
   },
   {
     id: 4,
-    name: 'بطاقة فهد NFC لايت',
-    price: 50,
+    name: 'بطاقة سناب الذكية',
+    price: 29,
     images: ['/prod4.jpg'],
-    description: 'بطاقة NFC اقتصادية بكل المواصفات الأساسية، خيار مثالي للبداية.',
+    description: 'شريحة ذكية تفتح سنابك بلمسة جوال — خفيفة، عملية، وتخلّ عميلك يضيفك بسهولة.',
+    label: 'شريحة تواصل ذكية',
   },
 ];
 
@@ -60,10 +65,10 @@ function ProductCard({
   const [quantity, setQuantity] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
 
-  const hasDiscount = quantity >= BULK_THRESHOLD;
-  const subtotal = quantity * product.price;
-  const discount = hasDiscount ? Math.round(subtotal * BULK_DISCOUNT_RATE) : 0;
-  const total = subtotal - discount;
+  const total = quantity * product.price;
+  const qualifiesForDiscount = quantity >= BULK_THRESHOLD;
+  const discount = qualifiesForDiscount ? Math.round(total * BULK_DISCOUNT_RATE) : 0;
+  const orderTotal = total - discount;
 
   const updateQuantity = (next: number) => {
     setQuantity(Math.min(99, Math.max(1, next)));
@@ -74,7 +79,6 @@ function ProductCard({
       <div className="product-gallery">
         <div className="product-gallery-main">
           <img src={product.images[activeImage]} alt={product.name} />
-          {hasDiscount && <span className="discount-badge"><Tag size={12} /> خصم 20%</span>}
         </div>
         {product.images.length > 1 && (
           <div className="product-gallery-thumbs">
@@ -94,7 +98,7 @@ function ProductCard({
       <div className="product-info">
         <div className="product-header">
           <div>
-            <span className="product-label">بطاقة تقييم ذكية</span>
+            <span className="product-label">{product.label}</span>
             <h3>{product.name}</h3>
           </div>
           <div className="product-price">
@@ -106,12 +110,17 @@ function ProductCard({
         <ul className="product-features">
           <li><Check size={16} /> تعمل مع جميع الجوالات الحديثة</li>
           <li><Check size={16} /> لا تحتاج بطارية أو شحن</li>
-          <li><Check size={16} /> تصميم عملي وأنيق</li>
+          <li><Check size={16} /> ما تحتاج تطبيق أو اشتراك</li>
         </ul>
-        {hasDiscount && (
-          <div className="discount-notice">
-            <Tag size={15} />
-            <span>طلبك {quantity} قطع — خصم 20% مطبّق تلقائياً</span>
+        <div className="discount-hint">
+          <Tag size={14} />
+          <span>خصم 30% عند طلب 3 قطع وأكثر على جميع المنتجات</span>
+        </div>
+        {qualifiesForDiscount && (
+          <div className="product-price-breakdown" role="status" aria-live="polite">
+            <span>الإجمالي قبل الخصم: {total} ر.س</span>
+            <span className="discount-line">تم تفعيل خصم 30%: -{discount} ر.س</span>
+            <span className="final-line">الإجمالي بعد الخصم: {orderTotal} ر.س</span>
           </div>
         )}
         <div className="product-order-row">
@@ -123,16 +132,9 @@ function ProductCard({
           <button className="product-order-btn" onClick={() => onOrder(product, quantity)}>
             <MessageCircle size={19} />
             <span>اطلب الآن</span>
-            <span className="product-order-total">{total} ر.س</span>
+            <span className="product-order-total">{orderTotal} ر.س</span>
           </button>
         </div>
-        {hasDiscount && (
-          <div className="product-price-breakdown">
-            <span>الإجمالي: {subtotal} ر.س</span>
-            <span className="discount-line">الخصم: -{discount} ر.س</span>
-            <span className="final-line">المطلوب: {total} ر.س</span>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -154,6 +156,7 @@ function App() {
   }, []);
 
   const heroImage = allHeroImages[heroIndex];
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const addToCart = (product: Product, quantity: number) => {
     setCart((prev) => {
@@ -165,7 +168,12 @@ function App() {
       }
       return [...prev, { product, quantity }];
     });
-    setNotice(`تم إضافة ${product.name} للسلة`);
+    const nextCartCount = cartCount + quantity;
+    setNotice(
+      nextCartCount >= BULK_THRESHOLD
+        ? 'تم تفعيل خصم 30% على طلبك'
+        : `تم إضافة ${product.name} للسلة`,
+    );
     setTimeout(() => setNotice(''), 2500);
   };
 
@@ -186,46 +194,35 @@ function App() {
   };
 
   const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const cartHasDiscount = cart.some((item) => item.quantity >= BULK_THRESHOLD);
-  const cartDiscount = cart.reduce((sum, item) => {
-    if (item.quantity >= BULK_THRESHOLD) {
-      return sum + Math.round(item.product.price * item.quantity * BULK_DISCOUNT_RATE);
-    }
-    return sum;
-  }, 0);
+  const cartHasDiscount = cartCount >= BULK_THRESHOLD;
+  const cartDiscount = cartHasDiscount ? Math.round(cartSubtotal * BULK_DISCOUNT_RATE) : 0;
   const cartTotal = cartSubtotal - cartDiscount;
 
   const checkout = () => {
     if (cart.length === 0) return;
 
-    let message = 'السلام عليكم، أريد طلب المنتجات التالية من فهد NFC:\n\n';
+    let message = 'السلام عليكم، أريد طلب المنتجات التالية من Tap & Review:\n\n';
     cart.forEach((item) => {
-      const hasDisc = item.quantity >= BULK_THRESHOLD;
-      const sub = item.product.price * item.quantity;
-      const disc = hasDisc ? Math.round(sub * BULK_DISCOUNT_RATE) : 0;
-      const total = sub - disc;
-      message += `• ${item.product.name}\n  الكمية: ${item.quantity}\n  السعر: ${item.product.price} ر.س`;
-      if (hasDisc) {
-        message += `\n  الخصم: -${disc} ر.س (20%)`;
-      }
-      message += `\n  الإجمالي: ${total} ر.س\n\n`;
+      message += `• ${item.product.name}\n  الكمية: ${item.quantity}\n  السعر: ${item.product.price} ر.س\n  الإجمالي: ${item.product.price * item.quantity} ر.س\n\n`;
     });
+    if (cartHasDiscount) {
+      message += `الخصم: -${cartDiscount} ر.س (30%)\n`;
+    }
     message += `الإجمالي الكلي: ${cartTotal} ريال سعودي`;
 
     const encoded = encodeURIComponent(message);
     window.open(`https://wa.me/${whatsappNumber}?text=${encoded}`, '_blank', 'noopener,noreferrer');
 
     cart.forEach((item) => {
-      const hasDisc = item.quantity >= BULK_THRESHOLD;
-      const sub = item.product.price * item.quantity;
-      const disc = hasDisc ? Math.round(sub * BULK_DISCOUNT_RATE) : 0;
+      const itemSub = item.product.price * item.quantity;
+      const itemDisc = cartHasDiscount ? Math.round(itemSub * BULK_DISCOUNT_RATE) : 0;
       supabase.from('nfc_orders').insert({
         product_id: item.product.id,
         product_name: item.product.name,
         quantity: item.quantity,
         unit_price: item.product.price,
-        discount: disc,
-        total_price: sub - disc,
+        discount: itemDisc,
+        total_price: itemSub - itemDisc,
       }).then(() => {}).catch(() => {});
     });
 
@@ -239,45 +236,46 @@ function App() {
     <main dir="rtl" className="site-shell">
       <div className="topbar">
         <div className="topbar-inner">
-          <span><Sparkles size={14} /> بطاقة واحدة، تأثير كبير</span>
+          <span><Zap size={14} /> يوصلك مبرمج وجاهز</span>
           <span className="topbar-separator" />
-          <span>الدفع عند الاستلام</span>
+          <span><Truck size={13} /> توصيل مجاني لكل جازان</span>
           <span className="topbar-separator" />
-          <span><Tag size={13} /> خصم 20% عند طلب 3 قطع</span>
+          <span><Wallet size={13} /> نقبل الدفع عند الاستلام</span>
         </div>
       </div>
 
       <nav className="nav container">
-        <a href="#home" className="brand" aria-label="فهد NFC">
-          <span className="brand-mark"><Wifi size={19} /></span>
-          <span>فهد <b>NFC</b></span>
+        <a href="#home" className="brand" aria-label="فهد NFC - Tap & Review">
+          <span className="brand-mark"><Zap size={19} /></span>
+          <span className="brand-text">
+            <span className="brand-en">تاب آند ريفيو</span>
+            <span className="brand-ar">Tap & Review</span>
+          </span>
         </a>
         <div className="nav-right">
           <a className="nav-link" href="#products">المنتجات <ChevronDown size={16} /></a>
-          {cart.length > 0 && (
-            <button className="cart-btn" onClick={() => setShowCart(true)}>
-              <MessageCircle size={18} />
-              <span className="cart-count">{cart.length}</span>
-            </button>
-          )}
         </div>
       </nav>
 
       <section id="home" className="hero container">
         <div className="hero-copy">
-          <div className="eyebrow"><span /> تقنية تخلّي عميلك قريب</div>
+          <div className="eyebrow"><span /> نسهل على عميلك</div>
           <h1>خلّ تقييمك<br /><em>يتكلم عنك.</em></h1>
-          <p className="hero-description">بطاقات فهد NFC بأنواع متعددة تختصر الطريق بين عميلك وتقييمه. لمسة واحدة وتفتح له صفحة التقييم مباشرة.</p>
+          <p className="hero-description">شرائح Tap & Review بأنواع متعددة تختصر الطريق بين عميلك وتقييمه. لمسة واحدة وتفتح له الصفحة مباشرة.</p>
           <div className="hero-actions">
             <a className="primary-button" href="#products">شوف المنتجات <ChevronDown size={18} /></a>
-            <div className="micro-proof"><ShieldCheck size={18} /><span>سهلة الاستخدام<br /><b>جاهزة خلال دقائق</b></span></div>
+            <ul className="hero-badges">
+              <li><Zap size={14} /> يوصلك مبرمج وجاهز</li>
+              <li><Truck size={14} /> توصيل مجاني لكل جازان</li>
+              <li><Wallet size={14} /> نقبل الدفع عند الاستلام</li>
+            </ul>
           </div>
-          <div className="rating-row"><span className="rating-stars">★★★★★</span><span>أكثر من مجرد بطاقة</span></div>
+          <div className="rating-row"><span className="rating-stars">★★★★★</span><span>أكثر من مجرد شريحة</span></div>
         </div>
 
-        <div className="hero-art" aria-label="عرض بطاقات فهد NFC">
+        <div className="hero-art" aria-label="عرض شرائح Tap & Review">
           <div className="art-glow" />
-          <div className="floating-chip"><Wifi size={17} /><span>اضغط<br />وقيّم</span></div>
+          <div className="floating-chip"><Zap size={17} /><span>اضغط<br />وقيّم</span></div>
           <div className="hero-image-wrap">
             <img key={heroIndex} src={heroImage.img} alt={heroImage.name} className="hero-product-image" />
           </div>
@@ -286,36 +284,36 @@ function App() {
               <span key={i} className={`hero-dot ${i === heroIndex ? 'active' : ''}`} />
             ))}
           </div>
-          <div className="art-caption"><span>01</span><i /> بطاقة Google Review</div>
+          <div className="art-caption"><span>01</span><i /> Tap & Review</div>
         </div>
       </section>
 
       <section className="benefits container" aria-label="مميزات المنتجات">
-        <div className="benefit"><div className="benefit-icon"><Wifi size={21} /></div><div><b>لمسة واحدة</b><span>بدون تطبيق أو تعقيد</span></div></div>
+        <div className="benefit"><div className="benefit-icon"><Zap size={21} /></div><div><b>لمسة واحدة</b><span>بدون تطبيق أو تعقيد</span></div></div>
         <div className="benefit"><div className="benefit-icon"><Star size={21} /></div><div><b>تقييمات أكثر</b><span>خلّ عميلك يشارك تجربته</span></div></div>
-        <div className="benefit"><div className="benefit-icon"><Tag size={21} /></div><div><b>خصم تلقائي</b><span>20% عند طلب 3 قطع</span></div></div>
+        <div className="benefit"><div className="benefit-icon"><Tag size={21} /></div><div><b>خصم تلقائي</b><span>30% عند طلب 3 قطع</span></div></div>
       </section>
 
       <section className="info-strip container" aria-label="معلومات سريعة">
         <div className="info-card">
-          <div className="info-icon"><Wifi size={24} /></div>
+          <div className="info-icon"><Zap size={24} /></div>
           <div className="info-body">
             <b>جاهزة للاستعمال</b>
-            <span>البطاقة تأتي مبرمجة ومضبوطة — فقط قرّب الجوال من البطاقة وتفتح صفحة التقييم مباشرة بدون أي إعداد.</span>
+            <span>الشريحة تصلك مبرمجة ومضبوطة — فقط قرّب الجوال وتفتح الصفحة مباشرة بدون أي إعداد.</span>
           </div>
         </div>
         <div className="info-card">
           <div className="info-icon"><ShieldCheck size={24} /></div>
           <div className="info-body">
-            <b>تشتغل مع كل الجوالات</b>
-            <span>متوافقة مع جميع الأجهزة الحديثة اللي تدعم تقنية NFC، من آيفون وأندرويد بدون استثناء.</span>
+            <b>جودة وضمان ذهبي</b>
+            <span>جودة ممتازة وضمان ذهبي <i>(لا يشمل سوء الاستخدام)</i></span>
           </div>
         </div>
         <div className="info-card">
           <div className="info-icon"><Sparkles size={24} /></div>
           <div className="info-body">
-            <b>تصميم أنيق وعملي</b>
-            <span>بطاقة خفيفة ورقيقة بتصميم احترافي، تقدر تحطها على مكتبك أو ترفقها مع كل فاتورة بسهولة.</span>
+            <b>تشتغل مع كل الجوالات</b>
+            <span>متوافقة مع جميع الأجهزة الحديثة اللي تدعم تقنية NFC، من آيفون وأندرويد بدون استثناء.</span>
           </div>
         </div>
       </section>
@@ -323,8 +321,8 @@ function App() {
       <section id="products" className="products-section container">
         <div className="section-heading">
           <span className="section-kicker">المنتجات</span>
-          <h2>اختر بطاقتك المناسبة</h2>
-          <p>أربعة أنواع من بطاقات فهد NFC، لكل احتياج وميزانية.</p>
+          <h2>اختر شريحتك المناسبة</h2>
+          <p>أربعة أنواع من شرائح Tap & Review، لكل احتياج وميزانية.</p>
         </div>
         <div className="products-grid">
           {products.map((product) => (
@@ -334,16 +332,28 @@ function App() {
       </section>
 
       <footer className="footer container">
-        <div className="brand"><span className="brand-mark"><Wifi size={17} /></span><span>فهد <b>NFC</b></span></div>
-        <span>بطاقة صغيرة. فرق كبير.</span>
-        <span>© 2026 فهد NFC</span>
+        <div className="brand"><span className="brand-mark"><Zap size={17} /></span><span className="brand-text"><span className="brand-en">تاب آند ريفيو</span><span className="brand-ar">Tap & Review</span></span></div>
+        <span>شريحة صغيرة. فرق كبير.</span>
+        <span>© 2026 Tap & Review</span>
       </footer>
+
+      {cartCount > 0 && (
+        <button className="fab-cart" onClick={() => setShowCart(true)} aria-label="سلة المشتريات">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          <span className="fab-cart-count">{cartCount}</span>
+          <span className="fab-cart-total">{cartTotal} ر.س</span>
+        </button>
+      )}
 
       {showCart && (
         <div className="cart-overlay" onClick={() => setShowCart(false)}>
           <div className="cart-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="cart-header">
-              <h3>سلة الطلبات</h3>
+              <h3>سلة المشتريات</h3>
               <button className="cart-close" onClick={() => setShowCart(false)} aria-label="إغلاق"><X size={20} /></button>
             </div>
             <div className="cart-items">
@@ -351,24 +361,21 @@ function App() {
                 <p className="cart-empty">سلتك فارغة</p>
               ) : (
                 cart.map((item) => {
-                  const hasDisc = item.quantity >= BULK_THRESHOLD;
                   const sub = item.product.price * item.quantity;
-                  const disc = hasDisc ? Math.round(sub * BULK_DISCOUNT_RATE) : 0;
-                  const total = sub - disc;
                   return (
                     <div key={item.product.id} className="cart-item">
                       <img src={item.product.images[0]} alt={item.product.name} className="cart-item-img" />
                       <div className="cart-item-info">
                         <b>{item.product.name}</b>
                         <span className="cart-item-price">{item.product.price} ر.س / قطعة</span>
-                        {hasDisc && <span className="cart-item-discount"><Tag size={12} /> خصم 20% مطبّق</span>}
                         <div className="cart-item-controls">
                           <button onClick={() => updateCartItem(item.product.id, -1)} aria-label="تقليل"><Minus size={14} /></button>
                           <span>{item.quantity}</span>
                           <button onClick={() => updateCartItem(item.product.id, 1)} aria-label="زيادة"><Plus size={14} /></button>
                           <button className="cart-item-remove" onClick={() => removeFromCart(item.product.id)} aria-label="حذف"><X size={14} /></button>
                         </div>
-                        <span className="cart-item-total">الإجمالي: {total} ر.س</span>
+                        <span className="cart-item-total">الإجمالي: {sub} ر.س</span>
+                        {cartHasDiscount && <span className="cart-item-discount">بعد الخصم: {Math.round(sub * (1 - BULK_DISCOUNT_RATE))} ر.س</span>}
                       </div>
                     </div>
                   );
@@ -378,9 +385,23 @@ function App() {
             {cart.length > 0 && (
               <div className="cart-footer">
                 <div className="cart-summary">
-                  <div className="cart-summary-row"><span>الإجمالي الفرعي</span><span>{cartSubtotal} ر.س</span></div>
-                  {cartDiscount > 0 && (
-                    <div className="cart-summary-row discount"><span>الخصم (20%)</span><span>-{cartDiscount} ر.س</span></div>
+                  {cartHasDiscount ? (
+                    <div className="cart-discount-banner">
+                      <Tag size={18} />
+                      <div>
+                        <strong>الخصم مفعل الآن</strong>
+                        <span>طلبت {cartCount} بطاقات — وفّرت {cartDiscount} ر.س</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="cart-progress-banner">
+                      <Tag size={17} />
+                      <span>أضف {BULK_THRESHOLD - cartCount} بطاقات أخرى لتحصل على خصم 30%</span>
+                    </div>
+                  )}
+                  <div className="cart-summary-row"><span>الإجمالي قبل الخصم</span><span>{cartSubtotal} ر.س</span></div>
+                  {cartHasDiscount && (
+                    <div className="cart-summary-row discount"><span>الخصم (30%)</span><span>-{cartDiscount} ر.س</span></div>
                   )}
                   <div className="cart-summary-row total"><span>المطلوب</span><span>{cartTotal} ر.س</span></div>
                 </div>
